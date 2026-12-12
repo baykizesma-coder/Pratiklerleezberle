@@ -443,6 +443,33 @@
             line-height: 1.4;
         }
 
+        .progress-pill-box {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            border-radius: 12px;
+            font-size: 0.82rem;
+            color: var(--text-dark);
+        }
+
+        .progress-pill-track {
+            width: 100%;
+            height: 7px;
+            background: #ffffff;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-pill-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.25s ease;
+        }
+
         .list-header-bar {
             display: flex;
             justify-content: space-between;
@@ -754,7 +781,7 @@
         <div class="card">
             <div class="sub-toggle-row">
                 <button class="sub-toggle-btn active" id="tabSingleAdd" onclick="toggleAddMode('single')">Tek Tek Ekle</button>
-                <button class="sub-toggle-btn" id="tabBulkAdd" onclick="toggleAddMode('bulk')">Toplu Yapıştır</button>
+                <button class="sub-toggle-btn" id="tabBulkAdd" onclick="toggleAddMode('bulk')">Toplu Yapıştır (100+ Hızlı)</button>
             </div>
 
             <div id="singleAddBox">
@@ -773,10 +800,16 @@
             <div id="bulkAddBox" style="display:none;">
                 <div class="input-group">
                     <label>Alt Alta Kelime Listesi Yapıştır</label>
-                    <textarea id="bulkInput" class="textarea-field" style="min-height:130px;" placeholder="Örnek kullanım:&#10;creature : yaratık&#10;take into account : dikkate almak&#10;reluctant&#10;inevitable : kaçınılmaz"></textarea>
-                    <div class="hint-text">İstersen <strong>kelime : anlamı</strong> şeklinde yaz, istersen sadece İngilizce kelimeleri alt alta yapıştır (anlamı boş olanları otomatik çevirir).</div>
+                    <textarea id="bulkInput" class="textarea-field" style="min-height:140px;" placeholder="Örnek kullanım (100+ kelime yapıştırabilirsin):&#10;abandon&#10;reluctant&#10;creature : yaratık&#10;take into account - dikkate almak"></textarea>
+                    <div class="hint-text">Sadece İngilizce kelimeleri alt alta yapıştırırsan <strong>25'li paketler</strong> halinde katı ID eşleşmesiyle hatasız çevirip ekler. Yanına anlamını yazarsan <strong>0 kota</strong> ile 1 saniyede kaydeder.</div>
                 </div>
                 <button class="primary-btn" id="bulkAddBtn" onclick="addBulkWords()">Listeyi Toplu Kaydet</button>
+                <div class="progress-pill-box" id="bulkProgressBox">
+                    <div id="bulkProgressText">Hazırlanıyor...</div>
+                    <div class="progress-pill-track">
+                        <div class="progress-pill-fill" id="bulkProgressFill"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -805,7 +838,7 @@
             <div class="input-group">
                 <label>Gemini API Anahtarları (Çoklu Destek)</label>
                 <textarea id="apiKeyInput" class="textarea-field" style="font-family:monospace;" placeholder="AIzaSy... (2. anahtarını alt satıra yapıştır)"></textarea>
-                <div class="hint-text">Birden fazla Gmail hesabından aldığın anahtarları alt alta yapıştırabilirsin. Birinin günlük limiti dolduğunda uygulama otomatik olarak diğer anahtara ve yedek modele geçer.</div>
+                <div class="hint-text">Birden fazla anahtarı alt alta yapıştırabilirsin. Birinin günlük limiti dolduğunda uygulama otomatik olarak diğer anahtara ve yedek modele geçer.</div>
             </div>
             <button class="primary-btn" onclick="saveApiKeys()">Anahtarları Kaydet</button>
         </div>
@@ -814,9 +847,9 @@
             <div class="cache-summary-box" id="cacheSummaryText">
                 Soru Bankası durumu hesaplanıyor...
             </div>
-            <button class="primary-btn" id="prebuildBtn" onclick="prebuildQuestionBank()">Kalan Kelimeler İçin Soru Bankasını Doldur (5'li Paket)</button>
+            <button class="primary-btn" id="prebuildBtn" onclick="prebuildQuestionBank()">Kalan Kelimeler İçin Soru Bankasını Doldur (25'li Toplu Paket)</button>
             <div class="hint-text" style="margin-top:8px;">
-                Hafızaya kaydedilen sorular bir daha asla API kotası harcamaz. Cümlesiz mod ise her zaman %100 kotasız çalışır.
+                Tek API isteğiyle 25 kelimenin hem <strong>Cümle İçinde</strong> hem <strong>Boşluk Doldurma</strong> sorularını aynı anda üretip hafızaya kaydeder (100 kelime = sadece 4 istek).
             </div>
         </div>
     </div>
@@ -894,6 +927,10 @@
     updateCacheSummary();
     renderWordList();
 
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
     function toggleAddMode(type) {
         const singleBox = document.getElementById('singleAddBox');
         const bulkBox = document.getElementById('bulkAddBox');
@@ -915,7 +952,7 @@
 
     function exportBackup() {
         const payload = {
-            version: 6,
+            version: 7,
             exportedAt: new Date().toISOString(),
             words: words,
             totalPoints: totalPoints,
@@ -970,7 +1007,8 @@
 
     function getApiKeyList() {
         return apiKeysRaw
-            .split(/[\r\n,;]+/)
+            .split(/[
+,;]+/)
             .map(k => k.trim())
             .filter(k => k.length > 10);
     }
@@ -1148,39 +1186,43 @@
         const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
         let lastError = null;
 
-        for (const key of keys) {
-            for (const model of models) {
-                try {
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: promptText }] }],
-                            generationConfig: {
-                                temperature: 0.4,
-                                responseMimeType: "application/json"
-                            }
-                        })
-                    });
+        for (let attempt = 0; attempt < 2; attempt++) {
+            for (const key of keys) {
+                for (const model of models) {
+                    try {
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: promptText }] }],
+                                generationConfig: {
+                                    temperature: 0.3,
+                                    responseMimeType: "application/json"
+                                }
+                            })
+                        });
 
-                    if (response.status === 429 || response.status === 503) {
-                        lastError = new Error('QUOTA_EXCEEDED');
-                        continue;
+                        if (response.status === 429 || response.status === 503) {
+                            lastError = new Error('QUOTA_EXCEEDED');
+                            await sleep(600);
+                            continue;
+                        }
+
+                        if (!response.ok) {
+                            lastError = new Error('API_ERROR');
+                            continue;
+                        }
+
+                        const data = await response.json();
+                        const rawText = data.candidates[0].content.parts[0].text;
+                        return JSON.parse(rawText);
+                    } catch (err) {
+                        lastError = err;
                     }
-
-                    if (!response.ok) {
-                        lastError = new Error('API_ERROR');
-                        continue;
-                    }
-
-                    const data = await response.json();
-                    const rawText = data.candidates[0].content.parts[0].text;
-                    return JSON.parse(rawText);
-                } catch (err) {
-                    lastError = err;
                 }
             }
+            if (attempt === 0) await sleep(1500);
         }
 
         throw lastError || new Error('QUOTA_EXCEEDED');
@@ -1214,6 +1256,41 @@
             }
         }
         return trVal;
+    }
+
+    async function translateBatchStrict(batchItems) {
+        const prompt = `
+Aşağıdaki numaralandırılmış İngilizce kelime/ifade listesinin her biri için Türkçede YDS/akademik düzeyde en yaygın kullanılan, en temel ve net tek Türkçe karşılığını yaz.
+
+KRİTİK DOĞRULUK KURALLARI:
+1. Her öğenin "id" numarasını ve "en" kelimesini KESİNLİKLE değiştirmeden birebir aynı şekilde geri döndür.
+2. Sırayı bozma, hiçbir kelimeyi atlama veya birleştirme.
+3. "tr" alanına sadece kısa, net, küçük harfli Türkçe anlamı yaz (açıklama ekleme).
+
+Girdi Listesi:
+${JSON.stringify(batchItems)}
+
+Sadece şu JSON dizisi formatında yanıt ver:
+[
+  {"id": 0, "en": "kelime", "tr": "anlamı"}
+]`;
+
+        const responseArray = await callGeminiSmart(prompt);
+        if (!Array.isArray(responseArray)) {
+            throw new Error('INVALID_BATCH_FORMAT');
+        }
+
+        const verifiedMap = new Map();
+        responseArray.forEach(item => {
+            if (item && typeof item.id === 'number' && typeof item.en === 'string' && typeof item.tr === 'string') {
+                const original = batchItems.find(b => b.id === item.id);
+                if (original && original.en.trim().toLowerCase() === item.en.trim().toLowerCase() && item.tr.trim().length > 0) {
+                    verifiedMap.set(item.id, item.tr.trim().toLowerCase());
+                }
+            }
+        });
+
+        return verifiedMap;
     }
 
     async function addWord() {
@@ -1268,6 +1345,10 @@
     async function addBulkWords() {
         const bulkInput = document.getElementById('bulkInput');
         const btn = document.getElementById('bulkAddBtn');
+        const progressBox = document.getElementById('bulkProgressBox');
+        const progressText = document.getElementById('bulkProgressText');
+        const progressFill = document.getElementById('bulkProgressFill');
+
         const lines = bulkInput.value
             .split(/[\r\n]+/)
             .map(l => l.trim())
@@ -1279,58 +1360,121 @@
         }
 
         btn.disabled = true;
-        let addedCount = 0;
+        progressBox.style.display = 'block';
+        progressFill.style.width = '5%';
+
+        const existingSet = new Set(words.map(w => w.en.toLowerCase()));
+        const readyToSave = [];
+        const needsTranslation = [];
+
+        for (let i = 0; i < lines.length; i++) {
+            let line = lines[i];
+            let enPart = '';
+            let trPart = '';
+
+            if (line.includes(':')) {
+                const idx = line.indexOf(':');
+                enPart = line.slice(0, idx).trim();
+                trPart = line.slice(idx + 1).trim();
+            } else if (line.includes('=')) {
+                const idx = line.indexOf('=');
+                enPart = line.slice(0, idx).trim();
+                trPart = line.slice(idx + 1).trim();
+            } else if (line.includes(' - ')) {
+                const idx = line.indexOf(' - ');
+                enPart = line.slice(0, idx).trim();
+                trPart = line.slice(idx + 3).trim();
+            } else {
+                enPart = line.trim();
+            }
+
+            if (!enPart) continue;
+            const lowerEn = enPart.toLowerCase();
+            if (existingSet.has(lowerEn)) continue;
+            existingSet.add(lowerEn);
+
+            if (trPart) {
+                readyToSave.push({ en: enPart, tr: trPart });
+            } else {
+                needsTranslation.push({ id: needsTranslation.length, en: enPart });
+            }
+        }
+
+        let failedCount = 0;
 
         try {
-            for (let i = 0; i < lines.length; i++) {
-                btn.textContent = `Ekleniyor (${i + 1}/${lines.length})...`;
-                let line = lines[i];
-                let enPart = '';
-                let trPart = '';
+            if (needsTranslation.length > 0) {
+                const BATCH_SIZE = 25;
+                const totalBatches = Math.ceil(needsTranslation.length / BATCH_SIZE);
 
-                if (line.includes(':')) {
-                    const idx = line.indexOf(':');
-                    enPart = line.slice(0, idx).trim();
-                    trPart = line.slice(idx + 1).trim();
-                } else if (line.includes('=')) {
-                    const idx = line.indexOf('=');
-                    enPart = line.slice(0, idx).trim();
-                    trPart = line.slice(idx + 1).trim();
-                } else if (line.includes(' - ')) {
-                    const idx = line.indexOf(' - ');
-                    enPart = line.slice(0, idx).trim();
-                    trPart = line.slice(idx + 3).trim();
-                } else {
-                    enPart = line.trim();
-                }
+                for (let b = 0; b < totalBatches; b++) {
+                    const chunk = needsTranslation.slice(b * BATCH_SIZE, (b + 1) * BATCH_SIZE);
+                    const pct = Math.round(((b) / totalBatches) * 90) + 5;
+                    progressFill.style.width = `${pct}%`;
+                    progressText.textContent = `Paket ${b + 1} / ${totalBatches} çevriliyor (${chunk.length} kelime)...`;
+                    btn.textContent = `Paket ${b + 1}/${totalBatches} İşleniyor...`;
 
-                if (!enPart) continue;
-                if (words.some(w => w.en.toLowerCase() === enPart.toLowerCase())) continue;
+                    try {
+                        const verifiedMap = await translateBatchStrict(chunk);
+                        for (const item of chunk) {
+                            if (verifiedMap.has(item.id)) {
+                                readyToSave.push({ en: item.en, tr: verifiedMap.get(item.id) });
+                            } else {
+                                const fallbackTr = await fetchFreeTranslation(item.en);
+                                if (fallbackTr) {
+                                    readyToSave.push({ en: item.en, tr: fallbackTr });
+                                } else {
+                                    failedCount++;
+                                }
+                            }
+                        }
+                    } catch (batchErr) {
+                        progressText.textContent = `API limiti nedeniyle kotasız sözlükten tamamlanıyor (Paket ${b + 1}/${totalBatches})...`;
+                        for (const item of chunk) {
+                            const fallbackTr = await fetchFreeTranslation(item.en);
+                            if (fallbackTr) {
+                                readyToSave.push({ en: item.en, tr: fallbackTr });
+                            } else {
+                                failedCount++;
+                            }
+                        }
+                    }
 
-                if (!trPart) {
-                    trPart = await resolveTranslation(enPart);
-                }
-
-                if (trPart) {
-                    words.unshift({
-                        id: Date.now() + i,
-                        en: enPart,
-                        tr: trPart,
-                        wrongCount: 0,
-                        correctCount: 0,
-                        addedAt: Date.now()
-                    });
-                    addedCount++;
+                    if (b < totalBatches - 1) {
+                        await sleep(500);
+                    }
                 }
             }
 
+            const baseTime = Date.now();
+            for (let i = readyToSave.length - 1; i >= 0; i--) {
+                words.unshift({
+                    id: baseTime + i,
+                    en: readyToSave[i].en,
+                    tr: readyToSave[i].tr,
+                    wrongCount: 0,
+                    correctCount: 0,
+                    addedAt: baseTime
+                });
+            }
+
+            progressFill.style.width = '100%';
             saveWords();
             renderWordList();
             bulkInput.value = '';
-            alert(`${addedCount} yeni kelime başarıyla eklendi!`);
+
+            let msg = `${readyToSave.length} yeni kelime katı eşleşmeyle başarıyla eklendi!`;
+            if (failedCount > 0) {
+                msg += `\n(${failedCount} kelime çevrilemediği için atlandı; API anahtarı ekleyip tekrar deneyebilirsin.)`;
+            }
+            alert(msg);
         } finally {
             btn.disabled = false;
             btn.textContent = 'Listeyi Toplu Kaydet';
+            setTimeout(() => {
+                progressBox.style.display = 'none';
+                progressFill.style.width = '0%';
+            }, 1200);
         }
     }
 
@@ -1483,6 +1627,110 @@
         };
     }
 
+    async function generateBothModesForSingleWord(word) {
+        const prompt = `
+Hedef İngilizce kelime/ifade: "${word.en}"
+Kullanıcının belirlediği TEK DOĞRU Türkçe anlam: "${word.tr}"
+
+GÖREV: Tek seferde iki farklı soru tipi üret.
+1. "sentence" (Cümle İçinde): "${word.en}" ifadesinin tam olarak "${word.tr}" anlamında kullanıldığı doğal, orta/YDS seviyesinde bir İngilizce cümle yaz. Doğru şık KESİNLİKLE "${word.tr}" olsun. 3 adet tamamen alakasız yanlış Türkçe şık üret (eş anlamlı veya yakın anlamlı şık YASAK).
+2. "fill" (Boşluk Doldurma): "${word.en}" ifadesinin "${word.tr}" anlamında kullanıldığı farklı bir İngilizce cümle kur ve "${word.en}" geçen yeri "_______" bırak. Doğru şık KESİNLİKLE "${word.en}" olsun. 3 adet cümleye uymayan alakasız İngilizce şık üret (eş anlamlı YASAK).
+
+Sadece şu JSON formatında yanıt ver:
+{
+  "sentence": {
+    "question": "İngilizce cümle",
+    "correct": "${word.tr}",
+    "distractors": ["yanlış1", "yanlış2", "yanlış3"],
+    "explanation": "Cümlenin Türkçe çevirisi"
+  },
+  "fill": {
+    "question": "Boşluklu İngilizce cümle (_______)",
+    "correct": "${word.en}",
+    "distractors": ["wrong1", "wrong2", "wrong3"],
+    "explanation": "Tam cümlenin Türkçe çevirisi"
+  }
+}`;
+
+        const result = await callGeminiSmart(prompt);
+        if (!questionCache[word.id]) questionCache[word.id] = {};
+        if (result && result.sentence) {
+            result.sentence.correct = word.tr;
+            questionCache[word.id].sentence = result.sentence;
+        }
+        if (result && result.fill) {
+            result.fill.correct = word.en;
+            questionCache[word.id].fill = result.fill;
+        }
+        saveCache();
+    }
+
+    async function generateBatchQuestionBank(wordBatch) {
+        const payloadList = wordBatch.map((w, idx) => ({
+            idx: idx,
+            en: w.en,
+            tr: w.tr
+        }));
+
+        const prompt = `
+Aşağıdaki İngilizce kelime/ifade listesinin HER BİRİ için aynı anda hem "sentence" hem "fill" sorusu üret.
+
+KRİTİK KURALLAR:
+- Her öğenin "idx" ve "en" değerini birebir koru, sırayı bozma.
+- "sentence" modunda "correct" KESİNLİKLE listedeki "tr" değeri olmalı; 3 yanlış Türkçe şık tamamen alakasız olmalı (eş/yakın anlamlı şık YASAK).
+- "fill" modunda cümlede hedef kelime yerine "_______" yazılmalı ve "correct" KESİNLİKLE listedeki "en" değeri olmalı; 3 yanlış İngilizce şık alakasız olmalı.
+
+Liste:
+${JSON.stringify(payloadList)}
+
+Sadece şu JSON dizisi formatında yanıt ver:
+[
+  {
+    "idx": 0,
+    "en": "kelime",
+    "sentence": {
+      "question": "İngilizce cümle",
+      "correct": "tr anlamı",
+      "distractors": ["yanlış1", "yanlış2", "yanlış3"],
+      "explanation": "Türkçe çeviri"
+    },
+    "fill": {
+      "question": "Boşluklu cümle (_______)",
+      "correct": "en kelime",
+      "distractors": ["wrong1", "wrong2", "wrong3"],
+      "explanation": "Türkçe çeviri"
+    }
+  }
+]`;
+
+        const resArray = await callGeminiSmart(prompt);
+        if (!Array.isArray(resArray)) {
+            throw new Error('INVALID_BATCH_QUESTIONS');
+        }
+
+        let savedCount = 0;
+        resArray.forEach(item => {
+            if (!item || typeof item.idx !== 'number') return;
+            const targetWord = wordBatch[item.idx];
+            if (!targetWord) return;
+            if (item.en && item.en.trim().toLowerCase() !== targetWord.en.trim().toLowerCase()) return;
+
+            if (!questionCache[targetWord.id]) questionCache[targetWord.id] = {};
+            if (item.sentence && item.sentence.question && Array.isArray(item.sentence.distractors)) {
+                item.sentence.correct = targetWord.tr;
+                questionCache[targetWord.id].sentence = item.sentence;
+            }
+            if (item.fill && item.fill.question && Array.isArray(item.fill.distractors)) {
+                item.fill.correct = targetWord.en;
+                questionCache[targetWord.id].fill = item.fill;
+            }
+            savedCount++;
+        });
+
+        saveCache();
+        return savedCount;
+    }
+
     async function fetchOrGenerateModeData(word, mode) {
         if (mode === 'direct') {
             return { data: buildOfflineDirectQuestion(word), fromCacheOrOffline: true };
@@ -1492,57 +1740,13 @@
             return { data: questionCache[word.id][mode], fromCacheOrOffline: true };
         }
 
-        let prompt = '';
-        if (mode === 'sentence') {
-            prompt = `
-Hedef İngilizce kelime/ifade: "${word.en}"
-Kullanıcının bunun için belirlediği TEK DOĞRU Türkçe anlam: "${word.tr}"
+        await generateBothModesForSingleWord(word);
 
-GÖREV:
-1. "${word.en}" ifadesinin tam olarak "${word.tr}" anlamında kullanıldığı doğal, orta/YDS seviyesinde bir İngilizce cümle yaz.
-2. Doğru şık olarak KESİNLİKLE "${word.tr}" ifadesini kullan.
-3. 3 adet yanlış şık (çeldirici) üret.
-KRİTİK KURAL:
-- "${word.en}" ifadesinin sözlükteki DİĞER GERÇEK ANLAMLARINI, EŞ ANLAMLILARINI veya YAKIN ANLAMLILARINI KESİNLİKLE şıklara koyma!
-- Yanlış şıklar tamamen farklı, alakasız kavramlardan seçilsin ki sadece 1 tane doğru cevap olsun.
-4. Cümlenin kısa Türkçe çevirisini açıklama olarak yaz.
-
-Sadece şu JSON formatında yanıt ver:
-{
-  "question": "İngilizce cümle",
-  "correct": "${word.tr}",
-  "distractors": ["yanlış1", "yanlış2", "yanlış3"],
-  "explanation": "Cümlenin Türkçe çevirisi"
-}`;
-        } else {
-            prompt = `
-Hedef İngilizce kelime/ifade: "${word.en}"
-Türkçe anlamı: "${word.tr}"
-
-GÖREV:
-1. "${word.en}" ifadesinin "${word.tr}" anlamında kullanıldığı bir İngilizce cümle kur ve cümlede "${word.en}" ifadesinin geçtiği yeri "_______" şeklinde boş bırak.
-2. Doğru şık olarak KESİNLİKLE "${word.en}" ifadesini kullan.
-3. 3 adet yanlış İngilizce şık (çeldirici) üret.
-KRİTİK KURAL:
-- "${word.en}" ifadesinin EŞ ANLAMLILARINI, YAKIN ANLAMLILARINI veya o boşluğa anlamca uyabilecek başka İngilizce ifadeleri KESİNLİKLE şıklara koyma!
-- Yanlış şıklar aynı yapıda ama cümleye anlamca tamamen uymayan alakasız İngilizce ifadeler olsun.
-4. Tamamlanmış cümlenin Türkçe çevirisini açıklama olarak yaz.
-
-Sadece şu JSON formatında yanıt ver:
-{
-  "question": "Boşluklu İngilizce cümle (_______)",
-  "correct": "${word.en}",
-  "distractors": ["wrong1", "wrong2", "wrong3"],
-  "explanation": "Tam cümlenin Türkçe çevirisi"
-}`;
+        if (questionCache[word.id] && questionCache[word.id][mode]) {
+            return { data: questionCache[word.id][mode], fromCacheOrOffline: false };
         }
 
-        const result = await callGeminiSmart(prompt);
-        if (!questionCache[word.id]) questionCache[word.id] = {};
-        questionCache[word.id][mode] = result;
-        saveCache();
-
-        return { data: result, fromCacheOrOffline: false };
+        throw new Error('GENERATION_FAILED');
     }
 
     async function generateQuestion() {
@@ -1645,26 +1849,17 @@ Sadece şu JSON formatında yanıt ver:
         const btn = document.getElementById('prebuildBtn');
         btn.disabled = true;
 
-        const batch = missing.slice(0, 5);
-        let doneCount = 0;
+        const batch = missing.slice(0, 25);
 
         try {
-            for (const w of batch) {
-                btn.textContent = `Hazırlanıyor (${doneCount + 1}/${batch.length}): ${w.en}...`;
-                if (!(questionCache[w.id] && questionCache[w.id].sentence)) {
-                    await fetchOrGenerateModeData(w, 'sentence');
-                }
-                if (!(questionCache[w.id] && questionCache[w.id].fill)) {
-                    await fetchOrGenerateModeData(w, 'fill');
-                }
-                doneCount++;
-            }
-            alert(`${doneCount} kelime için cümle ve boşluk doldurma soruları hafızaya kaydedildi! Artık bunlar hiç kota harcamayacak.`);
+            btn.textContent = `${batch.length} kelime için tüm sorular tek pakette üretiliyor...`;
+            const count = await generateBatchQuestionBank(batch);
+            alert(`${count} kelime için hem cümle hem boşluk doldurma soruları tek seferde hafızaya kaydedildi! Artık bunlar hiç kota harcamayacak.`);
         } catch (err) {
-            alert(`${doneCount} kelime kaydedildi, ancak şu an API günlük kotası dolduğu için durdu. Yedek anahtar ekleyebilir veya yarın devam edebilirsin.`);
+            alert('Şu an API günlük kotası dolduğu için paket tamamlanamadı. Yedek anahtar ekleyebilir veya yarın devam edebilirsin.');
         } finally {
             btn.disabled = false;
-            btn.textContent = "Kalan Kelimeler İçin Soru Bankasını Doldur (5'li Paket)";
+            btn.textContent = "Kalan Kelimeler İçin Soru Bankasını Doldur (25'li Toplu Paket)";
             updateCacheSummary();
         }
     }
