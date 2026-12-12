@@ -1007,8 +1007,7 @@
 
     function getApiKeyList() {
         return apiKeysRaw
-            .split(/[
-,;]+/)
+            .split(/[\r\n,;]+/)
             .map(k => k.trim())
             .filter(k => k.length > 10);
     }
