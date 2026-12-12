@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pratiklerle Ezberle</title>
+    <style>
+        :root {
+            --bg-main: #fff9fb;
+            --bg-gradient: linear-gradient(180deg, #ffffff 0%, #fff2f7 100%);
+            --card-bg: #ffffff;
+            --primary: #e05a87;
+            --primary-hover: #c94672;
+            --primary-soft: #fce8ef;
+            --primary-border: #f7d1de;
+            --accent-purple: #8b5cf6;
+            --accent-purple-soft: #f3e8ff;
+            --accent-purple-border: #e9d5ff;
+            --text-dark: #2a2226;
+            --text-muted: #7a6870;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --shadow: 0 4px 16px rgba(224, 90, 135, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding-bottom: 110px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 12px 16px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .header h1 {
+            font-size: 1.06rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            white-space: nowrap;
+        }
+
+        .corner-levels {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .mini-level-pill {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4px 9px;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            min-width: 82px;
+        }
+
+        .mini-level-pill:active {
+            transform: scale(0.95);
+        }
+
+        .mini-level-pill.study {
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            color: var(--primary);
+        }
+
+        .mini-level-pill.word {
+            background: var(--accent-purple-soft);
+            border: 1px solid var(--accent-purple-border);
+            color: var(--accent-purple);
+        }
+
+        .mini-pill-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.71rem;
+            font-weight: 700;
+            line-height: 1.15;
+            gap: 4px;
+        }
+
+        .mini-pill-sub {
+            font-size: 0.62rem;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 1px;
+        }
+
+        .mini-bar-track {
+            width: 100%;
+            height: 3.5px;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 3px;
+            background: rgba(255, 255, 255, 0.75);
+        }
+
+        .mini-bar-fill.study {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.35s ease;
+        }
+
+        .mini-bar-fill.word {
+            height: 100%;
+            background: var(--accent-purple);
+            width: 0%;
+            transition: width 0.35s ease;
+        }
+
+        .slim-daily-bar {
+            background: #ffffff;
+            border: 1px solid var(--primary-border);
+            border-radius: 11px;
+            padding: 6px 11px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(224, 90, 135, 0.05);
+        }
+
+        .slim-daily-text {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .slim-daily-text strong {
+            color: var(--primary);
+        }
+
+        .slim-track {
+            flex: 1;
+            height: 6px;
+            background: var(--primary-soft);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .slim-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f48fb1 0%, #e05a87 100%);
+            border-radius: 99px;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .slim-pct {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 28px;
+            text-align: right;
+        }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: var(--primary-soft);
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid var(--primary-border);
+            margin-bottom: 12px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 4px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.25;
+        }
+
+        .mode-btn small {
+            display: block;
+            font-size: 0.68rem;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        .mode-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(224, 90, 135, 0.14);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--primary-border);
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 6px;
+        }
+
+        .meta-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .tag-retry {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .tag-new {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .tag-offline {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .audio-btn {
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            color: var(--primary);
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.1s;
+        }
+
+        .audio-btn:active {
+            transform: scale(0.92);
+        }
+
+        .question-text {
+            font-size: 1.12rem;
+            line-height: 1.55;
+            color: var(--text-dark);
+            font-weight: 500;
+            margin: 10px 0 16px 0;
+        }
+
+        .question-word-highlight {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-color: var(--primary-border);
+            text-underline-offset: 4px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 13px 15px;
+            background: #ffffff;
+            border: 1.5px solid var(--primary-border);
+            border-radius: 12px;
+            font-size: 0.96rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        .option-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: #14532d;
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+            color: #7f1d1d;
+        }
+
+        .feedback-box {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            background: var(--primary-soft);
+            color: var(--text-dark);
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(224, 90, 135, 0.22);
+            transition: background 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .outline-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1.5px solid var(--primary-border);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .input-field, .textarea-field {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--primary-border);
+            border-radius: 12px;
+            font-size: 0.94rem;
+            background: #ffffff;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .textarea-field {
+            min-height: 92px;
+            resize: vertical;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+
+        .input-field:focus, .textarea-field:focus {
+            border-color: var(--primary);
+        }
+
+        .hint-text {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .list-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 4px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: #ffffff;
+            border: 1px solid var(--primary-border);
+            border-radius: 14px;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .word-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .word-info strong {
+            display: block;
+            font-size: 0.98rem;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        .word-info span {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            display: block;
+            word-break: break-word;
+        }
+
+        .word-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .wrong-count-pill {
+            font-size: 0.7rem;
+            background: #fef3c7;
+            color: #b45309;
+            padding: 3px 7px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .new-pill {
+            font-size: 0.7rem;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 7px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .cached-dot {
+            font-size: 0.68rem;
+            background: #dcfce7;
+            color: #15803d;
+            padding: 3px 6px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .icon-btn {
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .speak-mini-btn {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .edit-mini-btn {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .delete-mini-btn {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(42, 34, 38, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1100;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            border: 1.5px solid var(--primary-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .modal-box h3 {
+            margin-bottom: 14px;
+            font-size: 1.05rem;
+            color: var(--text-dark);
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .secondary-btn {
+            padding: 12px;
+            background: #f3f4f6;
+            color: var(--text-dark);
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 476px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid var(--primary-border);
+            border-radius: 18px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 6px;
+            box-shadow: 0 6px 24px rgba(224, 90, 135, 0.16);
+            z-index: 999;
+        }
+
+        .nav-item {
+            background: transparent;
+            border: none;
+            padding: 10px 4px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .cache-summary-box {
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 0.84rem;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .sub-toggle-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .sub-toggle-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid var(--primary-border);
+            background: #ffffff;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .sub-toggle-btn.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🌸 Pratiklerle Ezberle</h1>
+
+        <div class="corner-levels">
+            <div class="mini-level-pill study" onclick="showLevelDetails('study')" title="Pratik Seviyesi Detayı">
+                <div class="mini-pill-top">
+                    <span id="studyLevelBadge">Pratik Sv. 1</span>
+                </div>
+                <div class="mini-pill-sub" id="totalXpText">0/200 P</div>
+                <div class="mini-bar-track">
+                    <div class="mini-bar-fill study" id="studyLevelBar"></div>
+                </div>
+            </div>
+
+            <div class="mini-level-pill word" onclick="showLevelDetails('word')" title="Kelime Seviyesi Detayı">
+                <div class="mini-pill-top">
+                    <span id="wordLevelBadge">Kelime Sv. 1</span>
+                </div>
+                <div class="mini-pill-sub" id="wordLevelProgressText">0/10 K</div>
+                <div class="mini-bar-track">
+                    <div class="mini-bar-fill word" id="wordLevelBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slim-daily-bar">
+        <span class="slim-daily-text" id="dailyGoalLabel">Günlük Hedef: <strong>0 / 200</strong></span>
+        <div class="slim-track">
+            <div class="slim-fill" id="dailyProgressBar"></div>
+        </div>
+        <span class="slim-pct" id="dailyGoalPercent">%0</span>
+    </div>
+
+    <div id="page-practice" class="page active">
+        <div class="mode-tabs">
+            <button class="mode-btn active" onclick="setMode('sentence', this)">
+                Cümle İçinde
+                <small>+3 Puan</small>
+            </button>
+            <button class="mode-btn" onclick="setMode('direct', this)">
+                Cümlesiz
+                <small>+2 Puan</small>
+            </button>
+            <button class="mode-btn" onclick="setMode('fill', this)">
+                Boşluk Doldur
+                <small>+5 Puan</small>
+            </button>
+        </div>
+
+        <div class="card" id="questionCard">
+            <div class="question-meta">
+                <div class="meta-left">
+                    <span class="tag" id="modeTag">Cümle İçinde (+3 Puan)</span>
+                    <span class="tag tag-retry" id="retryTag" style="display:none;">Tekrar</span>
+                    <span class="tag tag-new" id="newTag" style="display:none;">Yeni</span>
+                    <span class="tag tag-offline" id="sourceTag" style="display:none;">Kotasız</span>
+                </div>
+                <button class="audio-btn" id="questionAudioBtn" onclick="speakCurrentQuestion()" title="Sesli Dinle" style="display:none;">🔊</button>
+            </div>
+            <div class="question-text" id="questionText">
+                Çalışma modunu seçip aşağıdaki butona bas.
+            </div>
+            <div class="options-list" id="optionsList"></div>
+            <div class="feedback-box" id="feedbackBox"></div>
+        </div>
+
+        <button class="primary-btn" id="nextBtn" onclick="generateQuestion()">Yeni Soru Getir</button>
+    </div>
+
+    <div id="page-words" class="page">
+        <div class="card">
+            <div class="sub-toggle-row">
+                <button class="sub-toggle-btn active" id="tabSingleAdd" onclick="toggleAddMode('single')">Tek Tek Ekle</button>
+                <button class="sub-toggle-btn" id="tabBulkAdd" onclick="toggleAddMode('bulk')">Toplu Yapıştır</button>
+            </div>
+
+            <div id="singleAddBox">
+                <div class="input-group">
+                    <label>İngilizce Kelime veya İfade</label>
+                    <input type="text" id="enInput" class="input-field" placeholder="Örn: creature veya take into account" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Türkçe Karşılığı (İsteğe Bağlı)</label>
+                    <input type="text" id="trInput" class="input-field" placeholder="Boş bırakırsan ücretsiz sözlükten doldurulur" autocomplete="off">
+                    <div class="hint-text">Boş bırakırsan önce kotasız sözlükten çevrilir, bulunamazsa AI kullanılır.</div>
+                </div>
+                <button class="primary-btn" id="addWordBtn" onclick="addWord()">Kaydet</button>
+            </div>
+
+            <div id="bulkAddBox" style="display:none;">
+                <div class="input-group">
+                    <label>Alt Alta Kelime Listesi Yapıştır</label>
+                    <textarea id="bulkInput" class="textarea-field" style="min-height:130px;" placeholder="Örnek kullanım:&#10;creature : yaratık&#10;take into account : dikkate almak&#10;reluctant&#10;inevitable : kaçınılmaz"></textarea>
+                    <div class="hint-text">İstersen <strong>kelime : anlamı</strong> şeklinde yaz, istersen sadece İngilizce kelimeleri alt alta yapıştır (anlamı boş olanları otomatik çevirir).</div>
+                </div>
+                <button class="primary-btn" id="bulkAddBtn" onclick="addBulkWords()">Listeyi Toplu Kaydet</button>
+            </div>
+        </div>
+
+        <div class="list-header-bar">
+            <span id="wordListCountText">Toplam 0 Kelime</span>
+            <span id="retryListCountText"></span>
+        </div>
+
+        <div id="wordListContainer"></div>
+    </div>
+
+    <div id="page-settings" class="page">
+        <div class="card">
+            <div class="card-title">💾 Yedekleme & Veri Taşıma</div>
+            <div class="btn-row">
+                <button class="outline-btn" onclick="exportBackup()">⬇️ Yedek İndir</button>
+                <button class="outline-btn" onclick="document.getElementById('importFileInput').click()">⬆️ Yedek Yükle</button>
+            </div>
+            <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackup(event)">
+            <div class="hint-text" style="margin-top:8px;">
+                Güncelleme yapmadan önce <strong>Yedek İndir</strong> ile tüm kelimelerini, puanlarını ve soru hafızanı dosyaya kaydedebilir; istediğin zaman geri yükleyebilirsin.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label>Gemini API Anahtarları (Çoklu Destek)</label>
+                <textarea id="apiKeyInput" class="textarea-field" style="font-family:monospace;" placeholder="AIzaSy... (2. anahtarını alt satıra yapıştır)"></textarea>
+                <div class="hint-text">Birden fazla Gmail hesabından aldığın anahtarları alt alta yapıştırabilirsin. Birinin günlük limiti dolduğunda uygulama otomatik olarak diğer anahtara ve yedek modele geçer.</div>
+            </div>
+            <button class="primary-btn" onclick="saveApiKeys()">Anahtarları Kaydet</button>
+        </div>
+
+        <div class="card">
+            <div class="cache-summary-box" id="cacheSummaryText">
+                Soru Bankası durumu hesaplanıyor...
+            </div>
+            <button class="primary-btn" id="prebuildBtn" onclick="prebuildQuestionBank()">Kalan Kelimeler İçin Soru Bankasını Doldur (5'li Paket)</button>
+            <div class="hint-text" style="margin-top:8px;">
+                Hafızaya kaydedilen sorular bir daha asla API kotası harcamaz. Cümlesiz mod ise her zaman %100 kotasız çalışır.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+        <h3>Kelimeyi Düzenle</h3>
+        <div class="input-group">
+            <label>İngilizce Kelime veya İfade</label>
+            <input type="text" id="editEnInput" class="input-field">
+        </div>
+        <div class="input-group">
+            <label>Türkçe Karşılığı</label>
+            <input type="text" id="editTrInput" class="input-field">
+        </div>
+        <div class="modal-buttons">
+            <button class="secondary-btn" onclick="closeEditModal()">İptal</button>
+            <button class="primary-btn" onclick="saveEditedWord()">Kaydet</button>
+        </div>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchPage('practice', this)">Çalış</button>
+    <button class="nav-item" onclick="switchPage('words', this)">Kelimelerim</button>
+    <button class="nav-item" onclick="switchPage('settings', this)">Ayarlar</button>
+</nav>
+
+<script>
+    const DAILY_GOAL = 200;
+
+    const FALLBACK_TR_DISTRACTORS = [
+        "dikkate almak", "sürdürmek", "ortaya çıkmak", "belirlemek", "önemli ölçüde",
+        "kaçınmak", "sağlamak", "geliştirmek", "azaltmak", "etkilemek",
+        "sonuç olarak", "buna rağmen", "olasılık", "gereksinim", "yaklaşım",
+        "değerlendirmek", "katkıda bulunmak", "dayanmak", "içermek", "tercih etmek",
+        "yaygın", "karmaşık", "yeterli", "geçici", "kalıcı", "ani", "dikkatli"
+    ];
+
+    let words = JSON.parse(localStorage.getItem('vocab_words')) || [];
+    let apiKeysRaw = localStorage.getItem('gemini_api_key') || '';
+    let totalPoints = parseInt(localStorage.getItem('vocab_total_points')) || 0;
+    let dailyData = JSON.parse(localStorage.getItem('vocab_daily_data')) || { date: getTodayStr(), points: 0 };
+    let questionCache = JSON.parse(localStorage.getItem('vocab_question_cache')) || {};
+
+    let currentMode = 'sentence';
+    let currentWordObj = null;
+    let currentSpeakText = '';
+    let editingWordId = null;
+    let retryQueue = [];
+    let questionsSinceLastRetry = 0;
+
+    function getTodayStr() {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    if (dailyData.date !== getTodayStr()) {
+        dailyData = { date: getTodayStr(), points: 0 };
+        localStorage.setItem('vocab_daily_data', JSON.stringify(dailyData));
+    }
+
+    words = words.map((w, idx) => ({
+        id: w.id || Date.now() + idx,
+        en: w.en,
+        tr: w.tr,
+        wrongCount: w.wrongCount || 0,
+        correctCount: w.correctCount !== undefined ? w.correctCount : 3,
+        addedAt: w.addedAt || (Date.now() - 100000000 - idx * 1000)
+    }));
+    saveWords();
+
+    document.getElementById('apiKeyInput').value = apiKeysRaw;
+    updateGamificationUI();
+    updateCacheSummary();
+    renderWordList();
+
+    function toggleAddMode(type) {
+        const singleBox = document.getElementById('singleAddBox');
+        const bulkBox = document.getElementById('bulkAddBox');
+        const tabSingle = document.getElementById('tabSingleAdd');
+        const tabBulk = document.getElementById('tabBulkAdd');
+
+        if (type === 'single') {
+            singleBox.style.display = 'block';
+            bulkBox.style.display = 'none';
+            tabSingle.classList.add('active');
+            tabBulk.classList.remove('active');
+        } else {
+            singleBox.style.display = 'none';
+            bulkBox.style.display = 'block';
+            tabSingle.classList.remove('active');
+            tabBulk.classList.add('active');
+        }
+    }
+
+    function exportBackup() {
+        const payload = {
+            version: 6,
+            exportedAt: new Date().toISOString(),
+            words: words,
+            totalPoints: totalPoints,
+            dailyData: dailyData,
+            questionCache: questionCache,
+            apiKeysRaw: apiKeysRaw
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pratiklerle-ezberle-yedek-${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (!data || !Array.isArray(data.words)) {
+                    alert('Geçersiz yedek dosyası.');
+                    return;
+                }
+                words = data.words;
+                totalPoints = data.totalPoints || 0;
+                dailyData = data.dailyData || { date: getTodayStr(), points: 0 };
+                questionCache = data.questionCache || {};
+                if (data.apiKeysRaw) {
+                    apiKeysRaw = data.apiKeysRaw;
+                    localStorage.setItem('gemini_api_key', apiKeysRaw);
+                    document.getElementById('apiKeyInput').value = apiKeysRaw;
+                }
+                localStorage.setItem('vocab_total_points', totalPoints);
+                localStorage.setItem('vocab_daily_data', JSON.stringify(dailyData));
+                saveCache();
+                saveWords();
+                renderWordList();
+                alert(`Yedek başarıyla yüklendi! (${words.length} kelime geri getirildi)`);
+            } catch (err) {
+                alert('Yedek dosyası okunamadı.');
+            }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function getApiKeyList() {
+        return apiKeysRaw
+            .split(/[\r\n,;]+/)
+            .map(k => k.trim())
+            .filter(k => k.length > 10);
+    }
+
+    function saveCache() {
+        localStorage.setItem('vocab_question_cache', JSON.stringify(questionCache));
+        updateCacheSummary();
+    }
+
+    function updateCacheSummary() {
+        const el = document.getElementById('cacheSummaryText');
+        if (!el) return;
+        const total = words.length;
+        let sentenceReady = 0;
+        let fillReady = 0;
+        words.forEach(w => {
+            if (questionCache[w.id] && questionCache[w.id].sentence) sentenceReady++;
+            if (questionCache[w.id] && questionCache[w.id].fill) fillReady++;
+        });
+        el.innerHTML = `
+            <strong>📦 Hafıza (Soru Bankası) Durumu</strong><br>
+            • Cümlesiz Mod: <strong>Sınırsız & Kotasız (Hazır)</strong><br>
+            • Cümle İçinde Hafızası: <strong>${sentenceReady} / ${total} kelime hazır</strong><br>
+            • Boşluk Doldurma Hafızası: <strong>${fillReady} / ${total} kelime hazır</strong>
+        `;
+    }
+
+    function addPoints(pts) {
+        totalPoints += pts;
+        if (dailyData.date !== getTodayStr()) {
+            dailyData = { date: getTodayStr(), points: 0 };
+        }
+        dailyData.points += pts;
+        localStorage.setItem('vocab_total_points', totalPoints);
+        localStorage.setItem('vocab_daily_data', JSON.stringify(dailyData));
+        updateGamificationUI();
+    }
+
+    function calculateStudyLevel(pts) {
+        let level = 1;
+        let prevThreshold = 0;
+        let step = 200;
+        let nextThreshold = 200;
+
+        while (pts >= nextThreshold) {
+            level++;
+            prevThreshold = nextThreshold;
+            step += 100;
+            nextThreshold += step;
+        }
+        return { level, prevThreshold, nextThreshold };
+    }
+
+    function calculateWordLevel(count) {
+        let level = 1;
+        let prevThreshold = 0;
+        let step = 10;
+        let nextThreshold = 10;
+
+        while (count >= nextThreshold) {
+            level++;
+            prevThreshold = nextThreshold;
+            step += 10;
+            nextThreshold += step;
+        }
+        return { level, prevThreshold, nextThreshold };
+    }
+
+    function showLevelDetails(type) {
+        if (type === 'study') {
+            const info = calculateStudyLevel(totalPoints);
+            const rem = info.nextThreshold - totalPoints;
+            alert('Pratik Seviyesi ' + info.level + '\nToplam Puanın: ' + totalPoints + ' Puan\nSonraki seviye için ' + rem + ' puan daha gerekiyor.');
+        } else {
+            const wCount = words.length;
+            const info = calculateWordLevel(wCount);
+            const rem = info.nextThreshold - wCount;
+            alert('Kelime Seviyesi ' + info.level + '\nKayıtlı Kelime Sayın: ' + wCount + '\nSonraki seviye için ' + rem + ' kelime daha eklemelisin.');
+        }
+    }
+
+    function updateGamificationUI() {
+        const studyInfo = calculateStudyLevel(totalPoints);
+        const studySpan = studyInfo.nextThreshold - studyInfo.prevThreshold;
+        const studyProg = totalPoints - studyInfo.prevThreshold;
+        const studyPct = Math.min(100, Math.round((studyProg / studySpan) * 100));
+
+        document.getElementById('studyLevelBadge').textContent = `Pratik Sv. ${studyInfo.level}`;
+        document.getElementById('totalXpText').textContent = `${totalPoints}/${studyInfo.nextThreshold} P`;
+        document.getElementById('studyLevelBar').style.width = `${studyPct}%`;
+
+        const wCount = words.length;
+        const wordInfo = calculateWordLevel(wCount);
+        const levelSpan = wordInfo.nextThreshold - wordInfo.prevThreshold;
+        const levelProgress = wCount - wordInfo.prevThreshold;
+        const wordPct = Math.min(100, Math.round((levelProgress / levelSpan) * 100));
+
+        document.getElementById('wordLevelBadge').textContent = `Kelime Sv. ${wordInfo.level}`;
+        document.getElementById('wordLevelProgressText').textContent = `${wCount}/${wordInfo.nextThreshold} K`;
+        document.getElementById('wordLevelBar').style.width = `${wordPct}%`;
+
+        const currentDaily = dailyData.points;
+        const dailyPct = Math.min(100, Math.round((currentDaily / DAILY_GOAL) * 100));
+        document.getElementById('dailyGoalLabel').innerHTML = currentDaily >= DAILY_GOAL
+            ? `Günlük Hedef Tamam: <strong>${currentDaily} / ${DAILY_GOAL}</strong>`
+            : `Günlük Hedef: <strong>${currentDaily} / ${DAILY_GOAL} Puan</strong>`;
+        document.getElementById('dailyGoalPercent').textContent = `%${dailyPct}`;
+        document.getElementById('dailyProgressBar').style.width = `${dailyPct}%`;
+
+        const wrongTotal = words.filter(w => w.wrongCount > 0).length;
+        const listCountEl = document.getElementById('wordListCountText');
+        const retryCountEl = document.getElementById('retryListCountText');
+        if (listCountEl) listCountEl.textContent = `Toplam ${wCount} Kelime`;
+        if (retryCountEl) retryCountEl.textContent = wrongTotal > 0 ? `${wrongTotal} Tekrar Bekliyor` : '';
+    }
+
+    function saveWords() {
+        localStorage.setItem('vocab_words', JSON.stringify(words));
+        updateGamificationUI();
+        updateCacheSummary();
+    }
+
+    function speakText(text) {
+        if (!('speechSynthesis' in window)) {
+            alert('Tarayıcın sesli telaffuz özelliğini desteklemiyor.');
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentQuestion() {
+        if (currentSpeakText) speakText(currentSpeakText);
+    }
+
+    function saveApiKeys() {
+        const val = document.getElementById('apiKeyInput').value.trim();
+        apiKeysRaw = val;
+        localStorage.setItem('gemini_api_key', apiKeysRaw);
+        const count = getApiKeyList().length;
+        alert(count > 0 ? `${count} adet API anahtarı kaydedildi!` : 'API anahtarları temizlendi.');
+    }
+
+    function switchPage(pageId, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.getElementById('page-' + pageId).classList.add('active');
+        btn.classList.add('active');
+        if (pageId === 'words') renderWordList();
+        if (pageId === 'settings') updateCacheSummary();
+    }
+
+    function setMode(mode, btn) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const names = {
+            sentence: 'Cümle İçinde (+3 Puan)',
+            direct: 'Cümlesiz (+2 Puan)',
+            fill: 'Boşluk Doldurma (+5 Puan)'
+        };
+        document.getElementById('modeTag').textContent = names[mode];
+        if (words.length > 0) generateQuestion();
+    }
+
+    async function callGeminiSmart(promptText) {
+        const keys = getApiKeyList();
+        if (keys.length === 0) {
+            throw new Error('NO_API_KEY');
+        }
+
+        const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+        let lastError = null;
+
+        for (const key of keys) {
+            for (const model of models) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: promptText }] }],
+                            generationConfig: {
+                                temperature: 0.4,
+                                responseMimeType: "application/json"
+                            }
+                        })
+                    });
+
+                    if (response.status === 429 || response.status === 503) {
+                        lastError = new Error('QUOTA_EXCEEDED');
+                        continue;
+                    }
+
+                    if (!response.ok) {
+                        lastError = new Error('API_ERROR');
+                        continue;
+                    }
+
+                    const data = await response.json();
+                    const rawText = data.candidates[0].content.parts[0].text;
+                    return JSON.parse(rawText);
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+        }
+
+        throw lastError || new Error('QUOTA_EXCEEDED');
+    }
+
+    async function fetchFreeTranslation(enWord) {
+        try {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(enWord)}&langpair=en|tr`;
+            const res = await fetch(url);
+            if (!res.ok) return null;
+            const data = await res.json();
+            const translated = data && data.responseData && data.responseData.translatedText;
+            if (translated && translated.toLowerCase() !== enWord.toLowerCase()) {
+                return translated.toLowerCase().trim();
+            }
+        } catch (e) {
+            return null;
+        }
+        return null;
+    }
+
+    async function resolveTranslation(enVal) {
+        let trVal = await fetchFreeTranslation(enVal);
+        if (!trVal) {
+            try {
+                const prompt = `İngilizce "${enVal}" kelimesinin veya ifadesinin Türkçede en yaygın kullanılan, en temel tek karşılığını (kısa ve net) döndür. Sadece şu JSON formatında yanıt ver: {"tr": "anlam"}`;
+                const res = await callGeminiSmart(prompt);
+                trVal = res.tr.trim();
+            } catch (e) {
+                return null;
+            }
+        }
+        return trVal;
+    }
+
+    async function addWord() {
+        const enInput = document.getElementById('enInput');
+        const trInput = document.getElementById('trInput');
+        const btn = document.getElementById('addWordBtn');
+
+        const enVal = enInput.value.trim();
+        let trVal = trInput.value.trim();
+
+        if (!enVal) {
+            alert('Lütfen İngilizce kelime veya ifadeyi yaz.');
+            return;
+        }
+
+        if (words.some(w => w.en.toLowerCase() === enVal.toLowerCase())) {
+            alert('Bu kelime veya ifade zaten listende mevcut.');
+            return;
+        }
+
+        btn.disabled = true;
+
+        try {
+            if (!trVal) {
+                btn.textContent = 'Türkçe anlamı bulunuyor...';
+                trVal = await resolveTranslation(enVal);
+                if (!trVal) {
+                    alert('Otomatik çeviri şu an alınamadı, lütfen Türkçe anlamını kendin yaz.');
+                    return;
+                }
+            }
+
+            words.unshift({
+                id: Date.now(),
+                en: enVal,
+                tr: trVal,
+                wrongCount: 0,
+                correctCount: 0,
+                addedAt: Date.now()
+            });
+            saveWords();
+            renderWordList();
+
+            enInput.value = '';
+            trInput.value = '';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Kaydet';
+        }
+    }
+
+    async function addBulkWords() {
+        const bulkInput = document.getElementById('bulkInput');
+        const btn = document.getElementById('bulkAddBtn');
+        const lines = bulkInput.value
+            .split(/[\r\n]+/)
+            .map(l => l.trim())
+            .filter(l => l.length > 0);
+
+        if (lines.length === 0) {
+            alert('Lütfen en az 1 satır kelime yapıştır.');
+            return;
+        }
+
+        btn.disabled = true;
+        let addedCount = 0;
+
+        try {
+            for (let i = 0; i < lines.length; i++) {
+                btn.textContent = `Ekleniyor (${i + 1}/${lines.length})...`;
+                let line = lines[i];
+                let enPart = '';
+                let trPart = '';
+
+                if (line.includes(':')) {
+                    const idx = line.indexOf(':');
+                    enPart = line.slice(0, idx).trim();
+                    trPart = line.slice(idx + 1).trim();
+                } else if (line.includes('=')) {
+                    const idx = line.indexOf('=');
+                    enPart = line.slice(0, idx).trim();
+                    trPart = line.slice(idx + 1).trim();
+                } else if (line.includes(' - ')) {
+                    const idx = line.indexOf(' - ');
+                    enPart = line.slice(0, idx).trim();
+                    trPart = line.slice(idx + 3).trim();
+                } else {
+                    enPart = line.trim();
+                }
+
+                if (!enPart) continue;
+                if (words.some(w => w.en.toLowerCase() === enPart.toLowerCase())) continue;
+
+                if (!trPart) {
+                    trPart = await resolveTranslation(enPart);
+                }
+
+                if (trPart) {
+                    words.unshift({
+                        id: Date.now() + i,
+                        en: enPart,
+                        tr: trPart,
+                        wrongCount: 0,
+                        correctCount: 0,
+                        addedAt: Date.now()
+                    });
+                    addedCount++;
+                }
+            }
+
+            saveWords();
+            renderWordList();
+            bulkInput.value = '';
+            alert(`${addedCount} yeni kelime başarıyla eklendi!`);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Listeyi Toplu Kaydet';
+        }
+    }
+
+    function openEditModal(id) {
+        const word = words.find(w => w.id === id);
+        if (!word) return;
+        editingWordId = id;
+        document.getElementById('editEnInput').value = word.en;
+        document.getElementById('editTrInput').value = word.tr;
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        editingWordId = null;
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    function saveEditedWord() {
+        const newEn = document.getElementById('editEnInput').value.trim();
+        const newTr = document.getElementById('editTrInput').value.trim();
+        if (!newEn || !newTr) {
+            alert('İngilizce ve Türkçe alanları boş bırakılamaz.');
+            return;
+        }
+        const idx = words.findIndex(w => w.id === editingWordId);
+        if (idx !== -1) {
+            words[idx].en = newEn;
+            words[idx].tr = newTr;
+            delete questionCache[editingWordId];
+            saveCache();
+            saveWords();
+            renderWordList();
+        }
+        closeEditModal();
+    }
+
+    function deleteWord(id) {
+        words = words.filter(w => w.id !== id);
+        retryQueue = retryQueue.filter(item => item !== id);
+        delete questionCache[id];
+        saveCache();
+        saveWords();
+        renderWordList();
+    }
+
+    function renderWordList() {
+        const container = document.getElementById('wordListContainer');
+        if (words.length === 0) {
+            container.innerHTML = '<div class="empty-state">Henüz kelime veya ifade eklemedin. Yukarıdan tek tek veya toplu olarak ekleyebilirsin.</div>';
+            return;
+        }
+
+        container.innerHTML = words.map(w => {
+            const hasCached = questionCache[w.id] && (questionCache[w.id].sentence || questionCache[w.id].fill);
+            return `
+            <div class="word-item">
+                <div class="word-info">
+                    <strong>${escapeHtml(w.en)}</strong>
+                    <span>${escapeHtml(w.tr)}</span>
+                </div>
+                <div class="word-actions">
+                    ${hasCached ? `<span class="cached-dot" title="Hafızada hazır">⚡</span>` : ''}
+                    ${w.wrongCount > 0 ? `<span class="wrong-count-pill">Tekrar (${w.wrongCount})</span>` : (w.correctCount < 2 ? `<span class="new-pill">Yeni</span>` : '')}
+                    <button class="icon-btn speak-mini-btn" onclick="speakText('${escapeJs(w.en)}')" title="Dinle">🔊</button>
+                    <button class="icon-btn edit-mini-btn" onclick="openEditModal(${w.id})" title="Düzenle">✏️</button>
+                    <button class="icon-btn delete-mini-btn" onclick="deleteWord(${w.id})" title="Sil">🗑️</button>
+                </div>
+            </div>
+        `}).join('');
+    }
+
+    function buildOfflineDirectQuestion(word) {
+        const cleanCorrect = word.tr.trim().toLowerCase();
+        let candidates = words
+            .filter(w => w.id !== word.id && w.tr.trim().toLowerCase() !== cleanCorrect)
+            .map(w => w.tr.trim());
+
+        candidates = [...new Set(candidates)];
+
+        if (candidates.length < 3) {
+            FALLBACK_TR_DISTRACTORS.forEach(item => {
+                if (item.toLowerCase() !== cleanCorrect && !candidates.some(c => c.toLowerCase() === item.toLowerCase())) {
+                    candidates.push(item);
+                }
+            });
+        }
+
+        const distractors = candidates
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3);
+
+        const cachedSentence = questionCache[word.id] && questionCache[word.id].sentence;
+        const explanation = cachedSentence
+            ? `Örnek: "${cachedSentence.question}" (${cachedSentence.explanation})`
+            : `"${word.en}" ifadesinin kayıtlı karşılığı: "${word.tr}"`;
+
+        return {
+            question: word.en,
+            correct: word.tr,
+            distractors: distractors,
+            explanation: explanation
+        };
+    }
+
+    function pickNextWord() {
+        if (words.length === 1) {
+            return {
+                word: words[0],
+                isRetry: words[0].wrongCount > 0,
+                isNew: words[0].correctCount < 2
+            };
+        }
+
+        if (retryQueue.length > 0 && questionsSinceLastRetry >= 2) {
+            const retryId = retryQueue.shift();
+            const found = words.find(w => w.id === retryId);
+            if (found && (!currentWordObj || found.id !== currentWordObj.id)) {
+                questionsSinceLastRetry = 0;
+                return { word: found, isRetry: true, isNew: false };
+            }
+        }
+
+        questionsSinceLastRetry++;
+
+        let pool = words.filter(w => !currentWordObj || w.id !== currentWordObj.id);
+        let weighted = [];
+        const now = Date.now();
+
+        pool.forEach((w, index) => {
+            let weight = 1;
+            weight += (w.wrongCount * 4);
+
+            if (w.correctCount === 0) weight += 5;
+            else if (w.correctCount === 1) weight += 3;
+            else if (w.correctCount === 2) weight += 1;
+
+            if (w.addedAt && (now - w.addedAt) < 86400000) weight += 3;
+            if (index < 10) weight += 2;
+
+            for (let i = 0; i < weight; i++) {
+                weighted.push(w);
+            }
+        });
+
+        const chosen = weighted[Math.floor(Math.random() * weighted.length)];
+        return {
+            word: chosen,
+            isRetry: chosen.wrongCount > 0,
+            isNew: chosen.wrongCount === 0 && chosen.correctCount < 2
+        };
+    }
+
+    async function fetchOrGenerateModeData(word, mode) {
+        if (mode === 'direct') {
+            return { data: buildOfflineDirectQuestion(word), fromCacheOrOffline: true };
+        }
+
+        if (questionCache[word.id] && questionCache[word.id][mode]) {
+            return { data: questionCache[word.id][mode], fromCacheOrOffline: true };
+        }
+
+        let prompt = '';
+        if (mode === 'sentence') {
+            prompt = `
+Hedef İngilizce kelime/ifade: "${word.en}"
+Kullanıcının bunun için belirlediği TEK DOĞRU Türkçe anlam: "${word.tr}"
+
+GÖREV:
+1. "${word.en}" ifadesinin tam olarak "${word.tr}" anlamında kullanıldığı doğal, orta/YDS seviyesinde bir İngilizce cümle yaz.
+2. Doğru şık olarak KESİNLİKLE "${word.tr}" ifadesini kullan.
+3. 3 adet yanlış şık (çeldirici) üret.
+KRİTİK KURAL:
+- "${word.en}" ifadesinin sözlükteki DİĞER GERÇEK ANLAMLARINI, EŞ ANLAMLILARINI veya YAKIN ANLAMLILARINI KESİNLİKLE şıklara koyma!
+- Yanlış şıklar tamamen farklı, alakasız kavramlardan seçilsin ki sadece 1 tane doğru cevap olsun.
+4. Cümlenin kısa Türkçe çevirisini açıklama olarak yaz.
+
+Sadece şu JSON formatında yanıt ver:
+{
+  "question": "İngilizce cümle",
+  "correct": "${word.tr}",
+  "distractors": ["yanlış1", "yanlış2", "yanlış3"],
+  "explanation": "Cümlenin Türkçe çevirisi"
+}`;
+        } else {
+            prompt = `
+Hedef İngilizce kelime/ifade: "${word.en}"
+Türkçe anlamı: "${word.tr}"
+
+GÖREV:
+1. "${word.en}" ifadesinin "${word.tr}" anlamında kullanıldığı bir İngilizce cümle kur ve cümlede "${word.en}" ifadesinin geçtiği yeri "_______" şeklinde boş bırak.
+2. Doğru şık olarak KESİNLİKLE "${word.en}" ifadesini kullan.
+3. 3 adet yanlış İngilizce şık (çeldirici) üret.
+KRİTİK KURAL:
+- "${word.en}" ifadesinin EŞ ANLAMLILARINI, YAKIN ANLAMLILARINI veya o boşluğa anlamca uyabilecek başka İngilizce ifadeleri KESİNLİKLE şıklara koyma!
+- Yanlış şıklar aynı yapıda ama cümleye anlamca tamamen uymayan alakasız İngilizce ifadeler olsun.
+4. Tamamlanmış cümlenin Türkçe çevirisini açıklama olarak yaz.
+
+Sadece şu JSON formatında yanıt ver:
+{
+  "question": "Boşluklu İngilizce cümle (_______)",
+  "correct": "${word.en}",
+  "distractors": ["wrong1", "wrong2", "wrong3"],
+  "explanation": "Tam cümlenin Türkçe çevirisi"
+}`;
+        }
+
+        const result = await callGeminiSmart(prompt);
+        if (!questionCache[word.id]) questionCache[word.id] = {};
+        questionCache[word.id][mode] = result;
+        saveCache();
+
+        return { data: result, fromCacheOrOffline: false };
+    }
+
+    async function generateQuestion() {
+        if (words.length === 0) {
+            alert('Önce "Kelimelerim" sekmesinden en az 1 kelime eklemelisin.');
+            return;
+        }
+
+        const nextBtn = document.getElementById('nextBtn');
+        const optionsList = document.getElementById('optionsList');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const retryTag = document.getElementById('retryTag');
+        const newTag = document.getElementById('newTag');
+        const sourceTag = document.getElementById('sourceTag');
+        const audioBtn = document.getElementById('questionAudioBtn');
+
+        nextBtn.disabled = true;
+        nextBtn.textContent = 'Soru Hazırlanıyor...';
+        optionsList.innerHTML = '';
+        feedbackBox.style.display = 'none';
+        audioBtn.style.display = 'none';
+        sourceTag.style.display = 'none';
+
+        const { word, isRetry, isNew } = pickNextWord();
+        currentWordObj = word;
+        retryTag.style.display = isRetry ? 'inline-block' : 'none';
+        newTag.style.display = isNew ? 'inline-block' : 'none';
+
+        let activeRenderMode = currentMode;
+
+        try {
+            let resultObj;
+            try {
+                const res = await fetchOrGenerateModeData(word, currentMode);
+                resultObj = res.data;
+                if (res.fromCacheOrOffline) {
+                    sourceTag.textContent = currentMode === 'direct' ? 'Kotasız' : 'Hafızadan';
+                    sourceTag.style.display = 'inline-block';
+                }
+            } catch (apiErr) {
+                activeRenderMode = 'direct';
+                resultObj = buildOfflineDirectQuestion(word);
+                sourceTag.textContent = 'Kotasız Yedek';
+                sourceTag.style.display = 'inline-block';
+            }
+
+            renderQuestionUI(word, activeRenderMode, resultObj);
+
+        } finally {
+            nextBtn.disabled = false;
+            nextBtn.textContent = 'Yeni Soru Getir';
+        }
+    }
+
+    function renderQuestionUI(word, renderMode, result) {
+        const qText = document.getElementById('questionText');
+        const optionsList = document.getElementById('optionsList');
+        const audioBtn = document.getElementById('questionAudioBtn');
+
+        if (renderMode === 'sentence') {
+            const regex = new RegExp(`\\b(${escapeRegExp(word.en)})\\b`, 'gi');
+            qText.innerHTML = escapeHtml(result.question).replace(regex, '<span class="question-word-highlight">$1</span>');
+            currentSpeakText = result.question;
+        } else if (renderMode === 'direct') {
+            qText.innerHTML = `<span class="question-word-highlight" style="font-size:1.35rem;">${escapeHtml(word.en)}</span><br><span style="font-size:0.88rem;color:#7a6870;">Bu ifadenin Türkçe karşılığı hangisidir?</span>`;
+            currentSpeakText = word.en;
+        } else {
+            qText.innerHTML = escapeHtml(result.question).replace('_______', '<span class="question-word-highlight">_______</span>');
+            currentSpeakText = result.question.replace('_______', word.en);
+        }
+
+        audioBtn.style.display = 'inline-flex';
+
+        const allOptions = [result.correct, ...result.distractors.slice(0, 3)]
+            .sort(() => Math.random() - 0.5);
+
+        optionsList.innerHTML = '';
+        allOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.onclick = () => handleAnswer(btn, opt === result.correct, result.correct, result.explanation, renderMode);
+            optionsList.appendChild(btn);
+        });
+    }
+
+    async function prebuildQuestionBank() {
+        const keys = getApiKeyList();
+        if (keys.length === 0) {
+            alert('Önce yukarıya en az 1 Gemini API anahtarı yapıştırıp kaydetmelisin.');
+            return;
+        }
+
+        const missing = words.filter(w => !(questionCache[w.id] && questionCache[w.id].sentence) || !(questionCache[w.id] && questionCache[w.id].fill));
+        if (missing.length === 0) {
+            alert('Harika! Tüm kelimelerin zaten hafızada (Soru Bankasında) hazır.');
+            return;
+        }
+
+        const btn = document.getElementById('prebuildBtn');
+        btn.disabled = true;
+
+        const batch = missing.slice(0, 5);
+        let doneCount = 0;
+
+        try {
+            for (const w of batch) {
+                btn.textContent = `Hazırlanıyor (${doneCount + 1}/${batch.length}): ${w.en}...`;
+                if (!(questionCache[w.id] && questionCache[w.id].sentence)) {
+                    await fetchOrGenerateModeData(w, 'sentence');
+                }
+                if (!(questionCache[w.id] && questionCache[w.id].fill)) {
+                    await fetchOrGenerateModeData(w, 'fill');
+                }
+                doneCount++;
+            }
+            alert(`${doneCount} kelime için cümle ve boşluk doldurma soruları hafızaya kaydedildi! Artık bunlar hiç kota harcamayacak.`);
+        } catch (err) {
+            alert(`${doneCount} kelime kaydedildi, ancak şu an API günlük kotası dolduğu için durdu. Yedek anahtar ekleyebilir veya yarın devam edebilirsin.`);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Kalan Kelimeler İçin Soru Bankasını Doldur (5'li Paket)";
+            updateCacheSummary();
+        }
+    }
+
+    function handleAnswer(selectedBtn, isCorrect, correctAnswer, explanation, usedMode) {
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => {
+            b.disabled = true;
+            if (b.textContent === correctAnswer) {
+                b.classList.add('correct');
+            }
+        });
+
+        const wordIndex = words.findIndex(w => w.id === currentWordObj.id);
+        const modePoints = { direct: 2, sentence: 3, fill: 5 };
+        const earned = modePoints[usedMode] || 3;
+
+        if (isCorrect) {
+            selectedBtn.classList.add('correct');
+            addPoints(earned);
+            if (wordIndex !== -1) {
+                words[wordIndex].correctCount = (words[wordIndex].correctCount || 0) + 1;
+                if (words[wordIndex].wrongCount > 0) {
+                    words[wordIndex].wrongCount = Math.max(0, words[wordIndex].wrongCount - 1);
+                }
+                saveWords();
+            }
+        } else {
+            selectedBtn.classList.add('wrong');
+            if (wordIndex !== -1) {
+                words[wordIndex].wrongCount += 1;
+                if (!retryQueue.includes(currentWordObj.id)) {
+                    retryQueue.push(currentWordObj.id);
+                }
+                saveWords();
+            }
+        }
+
+        const feedbackBox = document.getElementById('feedbackBox');
+        feedbackBox.innerHTML = `<strong>${isCorrect ? `Doğru! (+${earned} Puan)` : 'Yanlış! (Tekrar listesine eklendi)'}</strong><br>${escapeHtml(explanation)}`;
+        feedbackBox.style.display = 'block';
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function escapeJs(text) {
+        return text.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function escapeRegExp(string) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+</script>
+
+</body>
+</html>
