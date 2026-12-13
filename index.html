@@ -274,7 +274,7 @@
 
         .question-text {
             font-size: 1.08rem;
-            line-height: 1.55;
+            line-height: 1.65;
             color: var(--text-dark);
             font-weight: 500;
             margin: 10px 0 14px 0;
@@ -283,6 +283,48 @@
         .question-word-highlight {
             color: var(--primary);
             font-weight: 700;
+        }
+
+        .clickable-word {
+            cursor: pointer;
+            border-radius: 5px;
+            padding: 1px 2px;
+            transition: background-color 0.12s ease;
+            border-bottom: 1px dashed rgba(194, 75, 114, 0.35);
+        }
+
+        .clickable-word:hover, .clickable-word.selected-word {
+            background-color: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .word-lookup-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 11px;
+            margin-bottom: 12px;
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+        }
+
+        .word-lookup-text strong {
+            color: var(--primary);
+        }
+
+        .word-lookup-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
         }
 
         .options-list {
@@ -799,6 +841,10 @@
             <div class="question-text" id="questionText">
                 Çalışma modunu seçip aşağıdaki butona bas.
             </div>
+            <div class="word-lookup-bar" id="wordLookupBar">
+                <div class="word-lookup-text" id="wordLookupText"></div>
+                <button class="word-lookup-close" id="wordLookupClose" title="Kapat">×</button>
+            </div>
             <div class="options-list" id="optionsList"></div>
             <div class="feedback-box" id="feedbackBox"></div>
         </div>
@@ -972,6 +1018,11 @@
         questionCache = {};
     }
 
+    let inlineMeaningCache = safeJsonParse(localStorage.getItem('vocab_inline_meaning_cache'), {});
+    if (!inlineMeaningCache || typeof inlineMeaningCache !== 'object' || Array.isArray(inlineMeaningCache)) {
+        inlineMeaningCache = {};
+    }
+
     let currentMode = 'sentence';
     let currentWordObj = null;
     let currentSpeakText = '';
@@ -981,6 +1032,7 @@
     let isGeneratingQuestion = false;
     let currentWordFilter = 'all';
     let currentSearchTerm = '';
+    let lookupRequestToken = 0;
 
     if (dailyData.date !== getLocalTodayStr()) {
         dailyData = { date: getLocalTodayStr(), points: 0 };
@@ -1021,6 +1073,18 @@
 
         document.getElementById('questionAudioBtn').addEventListener('click', speakCurrentQuestion);
         document.getElementById('nextBtn').addEventListener('click', generateQuestion);
+
+        document.getElementById('questionText').addEventListener('click', function(e) {
+            const wordEl = e.target.closest('.clickable-word');
+            if (!wordEl) return;
+            const rawWord = wordEl.dataset.word || wordEl.textContent.trim();
+            if (!rawWord) return;
+            document.querySelectorAll('#questionText .clickable-word').forEach(el => el.classList.remove('selected-word'));
+            wordEl.classList.add('selected-word');
+            lookupInlineWord(rawWord);
+        });
+
+        document.getElementById('wordLookupClose').addEventListener('click', hideWordLookupBar);
 
         document.getElementById('tabSingleAdd').addEventListener('click', () => toggleAddMode('single'));
         document.getElementById('tabBulkAdd').addEventListener('click', () => toggleAddMode('bulk'));
@@ -1067,6 +1131,90 @@
                 deleteWord(id);
             }
         });
+    }
+
+    function hideWordLookupBar() {
+        const bar = document.getElementById('wordLookupBar');
+        if (bar) bar.style.display = 'none';
+        document.querySelectorAll('#questionText .clickable-word').forEach(el => el.classList.remove('selected-word'));
+    }
+
+    function findMatchingSavedWord(cleanLower) {
+        const direct = words.find(w => w.en.toLowerCase() === cleanLower);
+        if (direct) return direct.tr;
+        const candidates = [
+            cleanLower.replace(/(ing|ed|es|s)$/, ''),
+            cleanLower.replace(/ies$/, 'y'),
+            cleanLower.replace(/ied$/, 'y')
+        ].filter(c => c.length >= 3);
+        for (const cand of candidates) {
+            const found = words.find(w => w.en.toLowerCase() === cand);
+            if (found) return found.tr;
+        }
+        return null;
+    }
+
+    async function lookupInlineWord(rawWord) {
+        const cleanWord = String(rawWord || '').replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, '').trim();
+        if (!cleanWord) return;
+        const lower = cleanWord.toLowerCase();
+
+        const bar = document.getElementById('wordLookupBar');
+        const textEl = document.getElementById('wordLookupText');
+        bar.style.display = 'flex';
+
+        const savedMeaning = findMatchingSavedWord(lower);
+        if (savedMeaning) {
+            textEl.innerHTML = `<strong>${escapeHtml(cleanWord)}:</strong> ${escapeHtml(savedMeaning)}`;
+            return;
+        }
+
+        if (inlineMeaningCache[lower]) {
+            textEl.innerHTML = `<strong>${escapeHtml(cleanWord)}:</strong> ${escapeHtml(inlineMeaningCache[lower])}`;
+            return;
+        }
+
+        const token = ++lookupRequestToken;
+        textEl.innerHTML = `<strong>${escapeHtml(cleanWord)}:</strong> anlamı bulunuyor...`;
+
+        let trMeaning = await fetchFreeTranslation(cleanWord);
+        if (!trMeaning) {
+            try {
+                const prompt = `İngilizce "${cleanWord}" kelimesinin Türkçede en yaygın kısa karşılığını yaz. Sadece JSON: {"tr": "anlam"}`;
+                const res = await callGeminiSmart(prompt);
+                if (res && res.tr) trMeaning = String(res.tr).trim().toLowerCase();
+            } catch (_) {
+                trMeaning = null;
+            }
+        }
+
+        if (token !== lookupRequestToken) return;
+
+        if (trMeaning) {
+            inlineMeaningCache[lower] = trMeaning;
+            localStorage.setItem('vocab_inline_meaning_cache', JSON.stringify(inlineMeaningCache));
+            textEl.innerHTML = `<strong>${escapeHtml(cleanWord)}:</strong> ${escapeHtml(trMeaning)}`;
+        } else {
+            textEl.innerHTML = `<strong>${escapeHtml(cleanWord)}:</strong> karşılık bulunamadı`;
+        }
+    }
+
+    function formatClickableSentence(sentenceText, targetEn, highlightTarget) {
+        const targetWords = String(targetEn || '')
+            .toLowerCase()
+            .split(/[^a-zA-Z']+/)
+            .filter(Boolean);
+        const targetSet = new Set(targetWords);
+
+        const tokens = String(sentenceText || '').split(/([a-zA-Z']+)/);
+        return tokens.map(tok => {
+            if (/^[a-zA-Z']+$/.test(tok)) {
+                const isTarget = highlightTarget && targetSet.has(tok.toLowerCase());
+                const cls = isTarget ? 'clickable-word question-word-highlight' : 'clickable-word';
+                return `<span class="${cls}" data-word="${escapeHtml(tok)}">${escapeHtml(tok)}</span>`;
+            }
+            return escapeHtml(tok);
+        }).join('');
     }
 
     function sleep(ms) {
@@ -2087,6 +2235,7 @@ Liste: ${JSON.stringify(payloadList)}`;
         optionsList.innerHTML = '';
         feedbackBox.style.display = 'none';
         audioBtn.style.display = 'none';
+        hideWordLookupBar();
 
         const { word, isRetry, isNew } = pickNextWord();
         currentWordObj = word;
@@ -2111,23 +2260,27 @@ Liste: ${JSON.stringify(payloadList)}`;
         const qText = document.getElementById('questionText');
         const optionsList = document.getElementById('optionsList');
         const audioBtn = document.getElementById('questionAudioBtn');
+        hideWordLookupBar();
 
         if (renderMode === 'sentence') {
-            const regex = new RegExp(`\\b(${escapeRegExp(word.en)})\\b`, 'gi');
-            const highlighted = escapeHtml(result.question).replace(regex, '<span class="question-word-highlight">$1</span>');
-            qText.innerHTML = highlighted.includes('question-word-highlight')
-                ? highlighted
-                : `${highlighted} <span class="question-word-highlight">(${escapeHtml(word.en)})</span>`;
+            const formatted = formatClickableSentence(result.question, word.en, true);
+            qText.innerHTML = formatted.includes('question-word-highlight')
+                ? formatted
+                : `${formatted} <span class="question-word-highlight">(${escapeHtml(word.en)})</span>`;
             currentSpeakText = result.question;
         } else if (renderMode === 'direct') {
             qText.innerHTML = `<span class="question-word-highlight" style="font-size:1.3rem;">${escapeHtml(word.en)}</span><br><span style="font-size:0.88rem;color:#6b6166;">Bu ifadenin Türkçe karşılığı hangisidir?</span>`;
             currentSpeakText = word.en;
         } else {
             const qStr = String(result.question || '');
-            const withBlank = qStr.includes('_______')
-                ? escapeHtml(qStr).replace('_______', '<span class="question-word-highlight">_______</span>')
-                : `${escapeHtml(qStr)} <span class="question-word-highlight">_______</span>`;
-            qText.innerHTML = withBlank;
+            const parts = qStr.split('_______');
+            if (parts.length > 1) {
+                qText.innerHTML = parts
+                    .map(part => formatClickableSentence(part, '', false))
+                    .join('<span class="question-word-highlight">_______</span>');
+            } else {
+                qText.innerHTML = `${formatClickableSentence(qStr, '', false)} <span class="question-word-highlight">_______</span>`;
+            }
             currentSpeakText = qStr.includes('_______') ? qStr.replace('_______', word.en) : `${qStr} ${word.en}`;
         }
 
